@@ -1,4 +1,4 @@
-const CACHE = 'espanol-v38';
+const CACHE = 'espanol-v39';
 const FILES = ['./', './index.html', './style.css', './content.js', './examples.js', './app.js', './verbcore.js', './tipcore.js', './verbtrainer.js', './fonts/bricolage.woff2', './manifest.webmanifest', './icon-180.png', './icon-512.png',
   './opt-worker.js', './fsrs/fsrs_browser.js', './fsrs/fsrs_browser_bg.wasm',
   './fsrs/snippets/wasm-bindgen-rayon-38edf6e439f6d70d/src/workerHelpers.js'];
@@ -7,9 +7,10 @@ self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
 
+// Nur eigene alte Caches löschen: die Geteilte Kasse (/split/) liegt auf derselben Adresse und teilt sich den Cache-Speicher.
 self.addEventListener('activate', e => {
   e.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('espanol-') && k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
